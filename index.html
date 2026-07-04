@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colectivo Mexicano en Murcia · México en la piel</title>
+    
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@300,400,500,600,700&display=swap">
+    
+    <style>
+        /* =========================================
+           VARIABLES Y RESET
+           ========================================= */
+        :root {
+            --rosa-mexicano: #D72584;
+            --magenta-profundo: #C2185B;
+            --rosa-suave: #F8BBD0;
+            --amarillo-sol: #FBC02D;
+            --verde-cactus-oscuro: #4A5C4C;
+            --verde-cactus-claro: #8DA46E;
+            --verde-oliva-suave: #A5B07A;
+            --durazno-calido: #F4A57A;
+            --blanco-hueso: #FAF6F1;
+            --negro-suave: #1A1A1A;
+            --texto-secundario: #444444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Switzer', sans-serif;
+            background-color: var(--blanco-hueso);
+            color: var(--negro-suave);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+        /* =========================================
+           TIPOGRAFÍA
+           ========================================= */
+        .h1 { font-weight: 700; font-size: clamp(60px, 8vw, 120px); line-height: 1; letter-spacing: -0.03em; }
+        .h2 { font-weight: 600; font-size: clamp(36px, 5vw, 64px); line-height: 1.1; letter-spacing: -0.02em; }
+        .h3 { font-weight: 500; font-size: clamp(20px, 2vw, 32px); line-height: 1.2; letter-spacing: -0.01em; }
+        .body-text { font-weight: 400; font-size: 17px; line-height: 1.7; color: var(--texto-secundario); }
+        .label { font-weight: 500; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+        .caption { font-weight: 300; font-style: italic; font-size: 13px; }
+        .ticker-text { font-weight: 500; font-size: 13px; letter-spacing: 0.08em; word-spacing: 0.4em; text-transform: uppercase; white-space: nowrap; }
+        .ticker-text .sep { display: inline-block; margin: 0 28px; }
+
+        /* =========================================
+           ANIMACIONES
+           ========================================= */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* Cursor personalizado */
+        .custom-cursor {
+            width: 12px;
+            height: 12px;
+            background: var(--rosa-mexicano);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: multiply;
+            transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+        }
+        .custom-cursor.hover {
+            transform: translate(-50%, -50%) scale(2.5);
+            background: var(--verde-cactus-oscuro);
+        }
+
+        /* =========================================
+           SISTEMA DE PÁGINAS (SPA)
+           ========================================= */
+        .page {
+            display: none;
+            animation: fadeInPage 0.5s ease-out;
+        }
+        .page.active { display: block; }
+        
+        @keyframes fadeInPage {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* =========================================
+           NAVBAR INTELIGENTE
+           ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1150;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        
+        .navbar.nav-light .nav-logo, 
+        .navbar.nav-light .nav-links a { color: white; }
+        
+        .navbar.nav-dark {
+            background: rgba(74, 92, 76, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .navbar.nav-dark .nav-logo, 
+        .navbar.nav-dark .nav-links a { color: var(--blanco-hueso); }
+
+        .navbar.internal-page {
+            background: var(--verde-cactus-oscuro);
+        }
+        .navbar.internal-page .nav-logo,
+        .navbar.internal-page .nav-links a { color: var(--blanco-hueso); }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: none;
+            transition: color 0.3s ease;
+        }
+        .nav-logo svg { width: 24px; height: 24px; }
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            transition: opacity 0.2s, color 0.3s ease;
+            cursor: none;
+        }
+        .nav-links a:hover { opacity: 0.7; }
+        .nav-links a.active-link { opacity: 1; border-bottom: 1px solid var(--rosa-mexicano); }
+
+        /* =========================================
+           MENÚ MÓVIL (HAMBURGUESA)
+           ========================================= */
+        .nav-ham {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            z-index: 1200;
+            flex-shrink: 0;
+        }
+        .nav-ham span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: white;
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .navbar.nav-dark .nav-ham span,
+        .navbar.internal-page .nav-ham span { background: var(--blanco-hueso); }
+        .nav-ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .nav-ham.open span:nth-child(2) { opacity: 0; }
+        .nav-ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        .nav-mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: var(--verde-cactus-oscuro);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 1100;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-12px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .nav-mobile-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .nav-mobile-menu a {
+            color: var(--blanco-hueso);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            opacity: 0.85;
+        }
+        .nav-mobile-menu a.active-link { opacity: 1; color: var(--rosa-suave); }
+        .nav-mobile-menu a:hover { opacity: 1; }
+        .nav-mobile-menu-tag {
+            position: absolute;
+            bottom: 48px;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--verde-cactus-claro);
+        }
+
+        /* =========================================
+           HERO
+           ========================================= */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1547686669-9a8cb1a22d91?q=80&w=2000') center/cover;
+            z-index: -2;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: -1;
+        }
+        .hero-content { max-width: 900px; padding: 0 20px; }
+        .hero-eyebrow { color: var(--rosa-suave); margin-bottom: 24px; font-weight: 300; letter-spacing: 0.1em; font-size: 14px;}
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 60px;
+            background: white;
+            animation: scrollPulse 2s infinite;
+        }
+        @keyframes scrollPulse {
+            0% { transform: translateX(-50%) scaleY(0); transform-origin: top; }
+            50% { transform: translateX(-50%) scaleY(1); transform-origin: top; }
+            51% { transform: translateX(-50%) scaleY(1); transform-origin: bottom; }
+            100% { transform: translateX(-50%) scaleY(0); transform-origin: bottom; }
+        }
+
+        /* =========================================
+           TICKER
+           ========================================= */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background: var(--rosa-mexicano);
+            padding: 16px 0;
+        }
+        .ticker {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 40s linear infinite;
+        }
+        .ticker span { color: white; }
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* =========================================
+           SECCIONES GENERALES
+           ========================================= */
+        section { padding: 120px 40px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .section-header { margin-bottom: 60px; }
+        .section-header .label { color: var(--verde-cactus-claro); margin-bottom: 16px; display: block; }
+
+        .hero-page {
+            padding: 160px 40px 80px;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+        .hero-page::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20,20,20,0.5), rgba(20,20,20,0.78));
+        }
+        .hero-page .container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero-page .label { color: var(--rosa-suave); margin-bottom: 24px; display: block; }
+        .hero-page .h1 { margin-bottom: 32px; }
+        .hero-page .body-text { max-width: 700px; color: rgba(255,255,255,0.85); }
+
+        .hero-page--nosotros { background-image: url('https://images.unsplash.com/photo-1574493264149-87880133a2ba?q=80&w=1600'); }
+        .hero-page--eventos { background-image: url('https://images.unsplash.com/photo-1771864628267-021dde4b97a8?q=80&w=1600'); }
+        .hero-page--contacto { background-image: url('https://images.unsplash.com/photo-1648528538725-49db5be7126a?q=80&w=1600'); }
+
+        /* =========================================
+           ABOUT PREVIEW (Home)
+           ========================================= */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .about-text .h2 { margin-bottom: 32px; }
+        .about-text .body-text { margin-bottom: 32px; }
+        .about-img {
+            aspect-ratio: 4/5;
+            background: url('https://images.unsplash.com/photo-1601585144584-2a53183be14c?q=80&w=1000') center/cover;
+        }
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--rosa-mexicano);
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 0.05em;
+            margin-top: 24px;
+            transition: gap 0.3s ease;
+            cursor: none;
+        }
+        .btn-link:hover { gap: 16px; }
+
+        /* =========================================
+           EVENTOS CARDS
+           ========================================= */
+        .eventos-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .evento-card {
+            position: relative;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            cursor: none;
+            display: block;
+        }
+        .evento-card img { transition: transform 0.6s ease; }
+        .evento-card:hover img { transform: scale(1.05); }
+        .evento-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(74, 92, 76, 0);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 32px;
+            transition: background 0.4s ease;
+        }
+        .evento-card:hover .evento-overlay { background: rgba(74, 92, 76, 0.85); }
+        .evento-info-default, .evento-info-hover {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .evento-info-hover {
+            position: absolute;
+            inset: 0;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .evento-card:hover .evento-info-default { opacity: 0; }
+        .evento-card:hover .evento-info-hover { opacity: 1; transform: translateY(0); }
+        
+        .evento-info-default h3, .evento-info-hover h3 { color: white; margin-bottom: 8px; }
+        .evento-info-default p { color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 300; }
+        .evento-info-hover p { color: white; font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+
+        .btn-outline {
+            display: inline-block;
+            padding: 12px 24px;
+            border: 1px solid white;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            width: fit-content;
+            transition: all 0.3s ease;
+            cursor: none;
+        }
+        .btn-outline:hover { background: white; color: var(--verde-cactus-oscuro); }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 16px 32px;
+            background: var(--rosa-mexicano);
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: none;
+        }
+        .btn-primary:hover { background: var(--magenta-profundo); }
+
+        .ver-todos { text-align: center; margin-top: 60px; }
+        .ver-todos .btn-outline { border-color: var(--rosa-mexicano); color: var(--rosa-mexicano); }
+
+        /* =========================================
+           ESTADOS
+           ========================================= */
+        .estados { background: var(--negro-suave); color: white; }
+        .estados .label { color: var(--verde-cactus-claro); }
+        .estados .h2 { color: white; margin-bottom: 16px; }
+        .estados .subtitle { color: var(--verde-cactus-claro); font-weight: 300; font-size: 17px; margin-bottom: 60px;}
+        
+        .estados-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        .estado-card {
+            position: relative;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            cursor: none;
+        }
+        .estado-card img {
+            filter: grayscale(100%);
+            transition: filter 0.6s ease, transform 0.6s ease;
+        }
+        .estado-card:hover img { filter: grayscale(0%); transform: scale(1.03); }
+        .estado-info {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+        .estado-card:hover .estado-info { opacity: 1; transform: translateY(0); }
+        .estado-info h3 { font-size: 24px; margin-bottom: 4px; }
+        .estado-info p { font-size: 14px; color: var(--rosa-suave); font-weight: 300; font-style: italic; }
+
+        /* =========================================
+           CTA
+           ========================================= */
+        .cta {
+            background: var(--verde-cactus-oscuro);
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+        .cta .label { color: var(--verde-cactus-claro); margin-bottom: 24px; }
+        .cta .h2 { color: white; margin-bottom: 16px; }
+        .cta .subtitle { color: var(--rosa-suave); font-weight: 300; font-size: 20px; margin-bottom: 48px; }
+        
+        .cta-form {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .cta-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding: 12px 0;
+            color: white;
+            font-family: 'Switzer', sans-serif;
+            font-size: 16px;
+            width: 300px;
+            outline: none;
+            transition: border-color 0.3s;
+            cursor: none;
+        }
+        .cta-input::placeholder { color: var(--verde-cactus-claro); }
+        .cta-input:focus { border-bottom-color: white; }
+        .cta-note { font-size: 12px; color: var(--verde-cactus-claro); font-weight: 300; font-style: italic; }
+
+        /* =========================================
+           MISIÓN Y VISIÓN
+           ========================================= */
+        .mision-vision {
+            background: var(--verde-cactus-oscuro);
+            color: white;
+        }
+        .mv-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+        }
+        .mv-card .label { color: var(--verde-cactus-claro); margin-bottom: 16px; display: block; }
+        .mv-card h2 { color: white; margin-bottom: 24px; }
+        .mv-card p { color: rgba(255,255,255,0.85); font-size: 17px; line-height: 1.7; }
+
+        /* =========================================
+           VALORES
+           ========================================= */
+        .valores-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        .valor-card {
+            padding: 40px;
+            background: white;
+            border: 1px solid rgba(74, 92, 76, 0.1);
+            transition: all 0.3s ease;
+            cursor: none;
+        }
+        .valor-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+        .valor-numero {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--rosa-mexicano);
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+        .valor-card h3 { margin-bottom: 12px; font-size: 20px; }
+        .valor-card p { font-size: 15px; line-height: 1.6; }
+
+        /* =========================================
+           A QUIÉN NOS DIRIGIMOS
+           ========================================= */
+        .publicos { background: var(--negro-suave); color: white; }
+        .publicos .label { color: var(--verde-cactus-claro); }
+        .publicos .h2 { color: white; }
+        .publicos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+        .publico-card {
+            padding: 40px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .publico-card .label { color: var(--rosa-suave); margin-bottom: 12px; display: block; }
+        .publico-card h3 { color: white; margin-bottom: 16px; font-size: 24px; }
+        .publico-card p { color: rgba(255,255,255,0.7); font-size: 15px; line-height: 1.6; }
+
+        /* =========================================
+           CONTEXTO TURÍSTICO
+           ========================================= */
+        .contextual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .contextual-text .h2 { margin-bottom: 32px; }
+        .contextual-text .body-text { margin-bottom: 24px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 48px;
+        }
+        .stat-item .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--rosa-mexicano);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .stat-item .stat-label { font-size: 14px; color: var(--texto-secundario); }
+        .contextual-img {
+            aspect-ratio: 4/5;
+            background: url('https://images.unsplash.com/photo-1767668425173-1e5cba163496?q=80&w=1000') center/cover;
+        }
+        .data-source {
+            margin-top: 32px;
+            font-size: 11px;
+            color: var(--verde-oliva-suave);
+            font-style: italic;
+            line-height: 1.5;
+            border-top: 1px solid rgba(74, 92, 76, 0.1);
+            padding-top: 16px;
+        }
+
+        /* =========================================
+           EQUIPO
+           ========================================= */
+        .equipo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px 24px;
+        }
+        .equipo-card { cursor: none; }
+        .equipo-img {
+            aspect-ratio: 3/4;
+            margin-bottom: 16px;
+            overflow: hidden;
+            position: relative;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .equipo-img::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(215, 37, 132, 0);
+            transition: background 0.4s ease;
+        }
+        .equipo-card:hover .equipo-img::after { background: rgba(215, 37, 132, 0.15); }
+        .equipo-img img {
+            filter: grayscale(100%);
+            transition: filter 0.5s ease;
+        }
+        .equipo-card:hover .equipo-img img { filter: grayscale(0%); }
+        
+        .equipo-card h3 { font-size: 20px; margin-bottom: 4px; }
+        .equipo-card .rol { color: var(--rosa-mexicano); font-size: 13px; font-weight: 500; margin-bottom: 2px; display: block;}
+        .equipo-card .estado { color: var(--verde-cactus-claro); font-size: 13px; font-weight: 300; font-style: italic; }
+
+        .img-placeholder {
+            font-size: 48px;
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        /* =========================================
+           EVENTO DESTACADO
+           ========================================= */
+        .evento-destacado {
+            background: var(--verde-cactus-oscuro);
+            color: white;
+        }
+        .evento-destacado .label { color: var(--verde-cactus-claro); }
+        .evento-destacado .h2 { color: white; }
+        
+        .evento-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .evento-detail-img {
+            aspect-ratio: 4/5;
+            background: url('https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=1000') center/cover;
+        }
+        .evento-detail-text .label { margin-bottom: 16px; display: block; }
+        .evento-detail-text .h2 { margin-bottom: 24px; }
+        .evento-detail-text .body-text { margin-bottom: 32px; color: rgba(255,255,255,0.85); }
+        
+        .evento-detalles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .detalle-item .detalle-label {
+            font-size: 12px;
+            color: var(--verde-cactus-claro);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        .detalle-item .detalle-valor {
+            font-size: 16px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .eventos-lista-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        /* Experiencia */
+        .experiencia { background: var(--negro-suave); color: white; }
+        .experiencia .label { color: var(--verde-cactus-claro); }
+        .experiencia .h2 { color: white; }
+        .experiencia-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        .experiencia-item {
+            padding: 40px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .experiencia-numero {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--rosa-mexicano);
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+        .experiencia-item h3 { color: white; margin-bottom: 12px; font-size: 20px; }
+        .experiencia-item p { color: rgba(255,255,255,0.7); font-size: 15px; line-height: 1.6; }
+
+        /* =========================================
+           CONTACTO
+           ========================================= */
+        .contacto-form {
+            background: var(--verde-cactus-oscuro);
+            color: white;
+        }
+        .contacto-form .label { color: var(--verde-cactus-claro); }
+        .contacto-form .h2 { color: white; }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+        .form-info .body-text { color: rgba(255,255,255,0.85); margin-bottom: 32px; }
+        
+        .form-detalles { margin-top: 48px; }
+        .form-detalle-item { margin-bottom: 24px; }
+        .form-detalle-item .detalle-label {
+            font-size: 12px;
+            color: var(--verde-cactus-claro);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        .form-detalle-item .detalle-valor { font-size: 16px; color: white; }
+        .form-detalle-item a {
+            color: var(--rosa-suave);
+            transition: opacity 0.2s;
+        }
+        .form-detalle-item a:hover { opacity: 0.7; }
+
+        .form-container {
+            background: white;
+            padding: 48px;
+            color: var(--negro-suave);
+        }
+        .form-container h3 { margin-bottom: 32px; font-size: 24px; }
+        
+        .form-group { margin-bottom: 24px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--texto-secundario);
+            margin-bottom: 8px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 1px solid rgba(26, 26, 26, 0.2);
+            font-family: 'Switzer', sans-serif;
+            font-size: 16px;
+            color: var(--negro-suave);
+            background: transparent;
+            outline: none;
+            transition: border-color 0.3s;
+            cursor: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-bottom-color: var(--rosa-mexicano);
+        }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-group select { cursor: pointer; }
+
+        .form-note {
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--texto-secundario);
+            font-style: italic;
+        }
+
+        .redes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+        .red-card {
+            padding: 48px;
+            background: white;
+            border: 1px solid rgba(74, 92, 76, 0.1);
+            transition: all 0.3s ease;
+            text-align: center;
+            cursor: none;
+        }
+        .red-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+        .red-card svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 24px;
+            fill: var(--rosa-mexicano);
+        }
+        .red-card h3 { margin-bottom: 12px; font-size: 24px; }
+        .red-card p { color: var(--texto-secundario); margin-bottom: 24px; }
+        .red-card a {
+            color: var(--rosa-mexicano);
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 0.05em;
+        }
+
+        .ubicacion { background: var(--negro-suave); color: white; }
+        .ubicacion .label { color: var(--verde-cactus-claro); }
+        .ubicacion .h2 { color: white; }
+        
+        .ubicacion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .ubicacion-text .body-text { color: rgba(255,255,255,0.85); margin-bottom: 32px; }
+        .ubicacion-detalles { margin-top: 40px; }
+        .ubicacion-detalle { margin-bottom: 24px; }
+        .ubicacion-detalle .detalle-label {
+            font-size: 12px;
+            color: var(--verde-cactus-claro);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        .ubicacion-detalle .detalle-valor { font-size: 16px; color: white; }
+
+        .ubicacion-mapa {
+            aspect-ratio: 1;
+            background: url('https://images.unsplash.com/photo-1747493829448-fd5a80db19f9?q=80&w=1000') center/cover;
+            position: relative;
+        }
+        .ubicacion-mapa::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(74, 92, 76, 0.3);
+        }
+
+        .cta-final {
+            background: var(--rosa-mexicano);
+            color: white;
+            text-align: center;
+            padding: 120px 40px;
+        }
+        .cta-final .h2 { color: white; margin-bottom: 24px; }
+        .cta-final .body-text { color: rgba(255,255,255,0.9); margin-bottom: 40px; }
+        .cta-final .btn-primary {
+            background: white;
+            color: var(--rosa-mexicano);
+            width: auto;
+        }
+        .cta-final .btn-primary:hover { background: var(--blanco-hueso); }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        .footer {
+            background: var(--negro-suave);
+            color: white;
+            padding: 80px 40px 40px;
+        }
+        .footer-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .footer-logo { font-weight: 600; font-size: 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;}
+        .footer-tagline { font-size: 14px; color: var(--verde-cactus-claro); font-weight: 300; font-style: italic; margin-bottom: 16px; }
+        .footer-location { font-size: 12px; color: var(--verde-oliva-suave); font-weight: 300; }
+        
+        .footer-links { display: flex; flex-direction: column; gap: 12px; }
+        .footer-links a { font-size: 14px; transition: opacity 0.2s; cursor: none; }
+        .footer-links a:hover { opacity: 0.7; }
+
+        .footer-contact { text-align: right; }
+        .footer-email { color: var(--rosa-suave); font-size: 14px; margin-bottom: 16px; display: block; }
+        .footer-socials { display: flex; gap: 16px; justify-content: flex-end; }
+        .footer-socials a { width: 20px; height: 20px; opacity: 0.8; transition: opacity 0.2s; cursor: none; }
+        .footer-socials a:hover { opacity: 1; }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 12px;
+            color: var(--verde-cactus-claro);
+            font-weight: 300;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 1024px) {
+            .about-grid, .mv-grid, .contextual-grid, .form-grid, .ubicacion-grid, .evento-detail-grid { grid-template-columns: 1fr; }
+            .valores-grid, .experiencia-grid { grid-template-columns: 1fr 1fr; }
+            .publicos-grid { grid-template-columns: 1fr; }
+            .equipo-grid { grid-template-columns: repeat(2, 1fr); }
+            .estados-grid { grid-template-columns: repeat(2, 1fr); }
+            .eventos-grid, .eventos-lista-grid, .redes-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            section { padding: 80px 20px; }
+            .nav-links { display: none; }
+            .nav-ham { display: flex; }
+            .valores-grid, .experiencia-grid { grid-template-columns: 1fr; }
+            .equipo-grid { grid-template-columns: 1fr 1fr; }
+            .estados-grid { grid-template-columns: 1fr 1fr; }
+            .footer-grid { grid-template-columns: 1fr; text-align: left; }
+            .footer-contact { text-align: left; }
+            .footer-socials { justify-content: flex-start; }
+            body { cursor: auto; }
+            .custom-cursor { display: none; }
+            .form-container { padding: 32px 20px; }
+            .evento-detalles { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cursor Personalizado -->
+    <div class="custom-cursor"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar nav-light" id="navbar">
+        <a href="#" class="nav-logo" data-page="home">
+            <!-- Isotipo Estrella con Espiral -->
+            <svg viewBox="0 0 1387 1134" xmlns="http://www.w3.org/2000/svg" style="width:24px; height:24px; fill: currentColor;">
+                <path d="M819.22,857.87c-88.58,42.27-190.46,15.19-249.75-61.04-38.62-49.64-49.37-114.59-22.41-172.17,15.34-32.77,39.76-59.85,71.36-77.59,48.25-27.08,115.8-25.84,147.67,21,16.76,24.64,18.36,56.14,2.85,81.52-9.97,16.31-27.14,25.26-46.16,25.29l-14.89.02c-6.78,0-13.09,4.42-16.1,9.12-8.52,13.32-.46,30.52,15.79,37.62,32.86,14.36,72.68-2.2,96.26-29.2,44.14-50.53,37.01-129.14-7.67-176.34-31.06-32.81-76.54-48.42-121.25-43.37-27.03,3.06-50.97,13.7-72.56,29.28-44.16,31.86-93.91,32.4-136.67-2.15-4.5-3.64-11.52-7.13-16.98-4.39-5.28,2.65-6.96,11.34-5.15,16.7l7.52,22.3c21.57,57.97,23.97,126.15,3.77,184.77l-10.74,31.14c-2,5.81-.42,12.52,2.9,17.21,3.1,4.38,8.81,7.15,15.01,7.65,30.82,2.47,54.51,17.97,70.99,43.99l-183.83-.03,43.1-65.57c17.17-26.11,26.51-55.5,31.33-86.3,3.71-24.18,3.68-47.22-.23-71.34-5.03-30.41-13.98-59.97-31.03-85.75l-43.1-65.2,108.91.15c16.62.02,31.65,7.78,44.41,17.67,14,10.85,30.11,14.77,47.44,9.54,9.68-2.93,18.13-8.12,26.65-14.1,28.7-20.17,60.82-33.3,96.23-36.68,54.01-5.16,107.84,12.35,148.35,48.51,36.08,32.21,58.18,77.55,61.72,125.97,3.38,46.25-12.22,92.27-42.01,127.39-36.55,43.1-97.02,63.89-150.21,42.93-27.06-10.66-47.4-34.02-51.96-62.94-5.53-35.13,14.75-71.45,51.04-75.13l20.81-.46c11.74-.26,20.06-9.78,19.08-21.52-.62-7.39-4.55-13.87-10.4-18.49-20.5-16.2-50.52-11.19-73.3.82-50.41,26.59-74.52,85.81-57.64,140.27,17.21,55.52,67.42,94.44,125.39,100.31,46.24,4.69,77.44-8.44,115.4-31.53,34.31-20.87,58.92-25.56,98.44-25.38,8.98.04,15.73-5.56,16.36-14.85.27-4.04-.93-8.94-2.65-13.02-8.64-20.53-16.17-40.7-20.02-62.88-5.78-33.3-5.15-66.71,1.52-99.84,4.14-20.57,10.7-39.46,18.09-58.86,1.52-3.99,2.76-8.29,3.3-12.41,1.42-10.94-5.78-20.07-16.43-22.03-31.96-5.88-52.62-16.72-71.5-43.52h181.6s-46.91,72.73-46.91,72.73c-22.54,39.01-32.31,82.91-31.22,127.67,1.63,17.1,3,32.91,7.76,49.24,5.69,19.53,13.44,38.13,24.67,55.23l44.76,68.11-.35,1.27h-121.9c-20.61,0-39.22,6.02-56.88,16.27l-38.58,22.39Z"/>
+                <path d="M509.67,926.84c44.82,34.6,100.23,53.1,156.81,57.38h51.89c26.24-1.96,52.12-6.88,76.69-14.55,29.95-9.36,56.85-23.36,81.81-42.9l84.06-9.86,107.68-.11c34.01-.03,62.52-22.08,70.37-55.27,6.2-26.2,2.2-54.25-12.64-77.15l-55.35-85.46c-19.14-29.55-26.89-64.04-15.94-98.29,2.66-8.31,5.21-17.02,10.16-24.56l62.04-94.49c10.99-16.75,15.1-35.21,15.14-54.89.11-46.2-36.73-83.13-83.02-83.19l-157.66-.18c-24.99-.03-47.61-12.99-61.51-33.11l-91.82-132.87c-8.65-12.51-21.44-21.02-36.19-25.11-24.92-6.92-54.97.81-70.28,22.74l-96.92,138.85c-11.43,16.37-30.93,29.13-51.15,29.19l-161.73.52c-25.08.08-48.69,9.02-65.73,27.45-17.47,18.89-24.43,44.61-20.79,70.05,2,13.98,6.29,27.17,14.06,39.11l61.73,94.82c20.52,31.51,20.29,83.62.36,114.36l-59.63,91.94c-10.65,16.42-16.47,35.37-17.4,54.89-2.17,45.77,33.56,80.5,78.77,80.6l101.86.22c28.11,3.28,56.22,6.56,84.32,9.85ZM326.35,866.64c-15.1-.06-26.25-12.64-27.83-26.52-1.24-10.91,1.13-21.21,7.1-30.52l53.31-83.31c16.38-25.59,26.7-53.31,28.28-83.83,1.67-32.29-4.89-62.55-20.24-91.09l-60.23-93.37c-8.15-12.63-11.91-27.43-7.07-41.93,4.09-12.26,15.23-21.07,28.61-21.09l174.56-.16c29.58-.03,56.46-12.66,73.29-37.16l103.92-151.24c3.18-4.63,9.68-6.57,14.21-6.51,4.65.06,10.98,2.66,14.27,7.45l89.27,130.21c22.93,33.45,59.48,56.82,100.93,56.98l162.41.62c12.01.05,22.61,8.55,26.38,19.06,5.93,16.51,1.4,32.55-7.68,46.69l-55.46,86.28c-9.94,15.47-16.32,32.27-20.95,50.08-10.76,41.43-3.72,84.91,19.53,120.73l59.32,91.36c7.12,10.96,9.25,23.98,5.76,36.7-3.17,11.57-13.91,20.72-26.67,20.73l-157.64.21c-22.85,2.01-44.07,9-61.07,24.18-10.98,9.8-21.96,18.11-35.32,24.71-57.82,28.56-129.74,32.1-191.54,14.31-29.96-8.63-56.09-23.16-80.13-42.76-15.01-12.23-32.99-20.11-52.82-20.19l-156.49-.63Z"/>
+            </svg>
+            Colectivo Mexicano
+        </a>
+        <div class="nav-links">
+            <a href="#" data-page="home" class="nav-link active-link">Inicio</a>
+            <a href="#" data-page="nosotros" class="nav-link">Nosotros</a>
+            <a href="#" data-page="eventos" class="nav-link">Eventos</a>
+            <a href="#" data-page="contacto" class="nav-link">Contacto</a>
+        </div>
+        <button class="nav-ham" id="navHam" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMobileMenu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- MENÚ MÓVIL -->
+    <div class="nav-mobile-menu" id="navMobileMenu">
+        <a href="#" data-page="home" class="nav-link active-link">Inicio</a>
+        <a href="#" data-page="nosotros" class="nav-link">Nosotros</a>
+        <a href="#" data-page="eventos" class="nav-link">Eventos</a>
+        <a href="#" data-page="contacto" class="nav-link">Contacto</a>
+        <span class="nav-mobile-menu-tag">Colectivo Mexicano · Murcia</span>
+    </div>
+
+    <!-- =========================================
+         PÁGINA 1: HOME
+         ========================================= -->
+    <div class="page active" id="page-home">
+        
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content fade-in">
+                <p class="hero-eyebrow">Colectivo Mexicano · Murcia, España · 2026</p>
+                <h1 class="h1">México en la piel</h1>
+            </div>
+            <div class="scroll-indicator"></div>
+        </section>
+
+        <div class="ticker-wrap">
+            <div class="ticker">
+                <span class="ticker-text">México en la piel <span class="sep">✺</span> Murcia <span class="sep">✺</span> Pop-up Store <span class="sep">✺</span> Levante <span class="sep">✺</span></span>
+                <span class="ticker-text">México en la piel <span class="sep">✺</span> Murcia <span class="sep">✺</span> Pop-up Store <span class="sep">✺</span> Levante <span class="sep">✺</span></span>
+            </div>
+        </div>
+
+        <section>
+            <div class="container">
+                <div class="about-grid">
+                    <div class="about-text fade-in">
+                        <span class="label">Nosotros</span>
+                        <h2 class="h2">Un colectivo. Cuatro estados. Una sola certeza.</h2>
+                        <p class="body-text">Somos un grupo de mexicanos de distintos estados de la República viviendo en Murcia, España. Organizamos eventos culturales privados de plazas limitadas para presentar la gastronomía y la cultura mexicana a un público europeo que busca autenticidad. No el México folclórico que ya conocen aquí, sino el México real en toda su diversidad regional.</p>
+                        <p class="caption" style="color: var(--verde-cactus-claro);">Desde 2026 · Murcia, España</p>
+                        <a href="#" class="btn-link" data-page="nosotros">Conoce al equipo →</a>
+                    </div>
+                    <div class="about-img fade-in"></div>
+                </div>
+            </div>
+        </section>
+
+        <section style="padding-top: 0;">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Eventos</span>
+                    <h2 class="h2">La cata. El evento.</h2>
+                    <p class="body-text" style="margin-top: 12px;">Plazas limitadas. Sin repetición.</p>
+                </div>
+                <div class="eventos-grid">
+                    <a href="#" class="evento-card fade-in" data-page="eventos">
+                        <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=1000" alt="Cata">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Cata Mexicana Premium</h3>
+                                <p>Murcia · Julio / Agosto 2026</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>Talavera Poblana. Yolixpa. Mezcal de autor. Una experiencia irrepetible de alta cultura mexicana.</p>
+                                <span class="btn-outline">Ver detalles →</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="evento-card fade-in" data-page="eventos">
+                        <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?q=80&w=1000" alt="Próximamente">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Próximamente</h3>
+                                <p>Murcia · Otoño 2026</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>El segundo evento está en preparación. Regístrate para acceso anticipado.</p>
+                                <span class="btn-outline">Ver detalles →</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="evento-card fade-in" data-page="eventos">
+                        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1000" alt="Privadas">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Catas privadas</h3>
+                                <p>Bajo demanda</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>Eventos exclusivos para coleccionistas, empresarios y turismo cultural.</p>
+                                <span class="btn-outline">Ver detalles →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="ver-todos fade-in">
+                    <a href="#" class="btn-outline" data-page="eventos">Ver todos los eventos →</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="estados">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <h2 class="h2">Cuatro estados. Un colectivo.</h2>
+                    <p class="subtitle">De donde venimos no es un dato. Es lo que somos.</p>
+                </div>
+                <div class="estados-grid">
+                    <div class="estado-card fade-in">
+                        <img src="https://images.unsplash.com/photo-1695196769234-084cbfbd258f?q=80&w=1000" alt="Puebla">
+                        <div class="estado-info">
+                            <h3>Puebla</h3>
+                            <p>Talavera · Yolixpa · Tlacoyos</p>
+                        </div>
+                    </div>
+                    <div class="estado-card fade-in">
+                        <img src="https://images.unsplash.com/photo-1648322987627-fc3f0bd99926?q=80&w=1000" alt="Veracruz">
+                        <div class="estado-info">
+                            <h3>Veracruz</h3>
+                            <p>Café de altura · Arte · Cultura</p>
+                        </div>
+                    </div>
+                    <div class="estado-card fade-in">
+                        <img src="https://images.unsplash.com/photo-1547995886-6dc09384c6e6?q=80&w=1000" alt="Guanajuato">
+                        <div class="estado-info">
+                            <h3>Guanajuato</h3>
+                            <p>Tequila · Mezcal · Artesanías</p>
+                        </div>
+                    </div>
+                    <div class="estado-card fade-in">
+                        <img src="https://images.unsplash.com/photo-1635895663945-e9e63668540f?q=80&w=1000" alt="SLP">
+                        <div class="estado-info">
+                            <h3>San Luis Potosí</h3>
+                            <p>Chocolates · Glorias · Pastelería</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="container fade-in" style="display: flex; flex-direction: column; align-items: center;">
+                <span class="label">Cata Mexicana Premium · Julio 2026 · Murcia</span>
+                <h2 class="h2">Descubre el México verdadero.</h2>
+                <p class="subtitle">Plazas limitadas. Sin segunda oportunidad.</p>
+                <form class="cta-form" onsubmit="event.preventDefault(); navigateTo('contacto');">
+                    <input type="email" class="cta-input" placeholder="Tu correo electrónico" required>
+                    <button type="submit" class="btn-primary">Reservar mi lugar →</button>
+                </form>
+                <p class="cta-note">Te avisamos primero. Sin spam.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PÁGINA 2: SOBRE NOSOTROS
+         ========================================= -->
+    <div class="page" id="page-nosotros">
+        
+        <section class="hero-page hero-page--nosotros">
+            <div class="container fade-in">
+                <span class="label">Sobre Nosotros</span>
+                <h1 class="h1">Desde adentro</h1>
+                <p class="body-text">No comunicamos sobre México, comunicamos desde México. Esa es la diferencia que nos hace irrepetibles. La voz viene de adentro, de las personas que lo llevan en la piel.</p>
+            </div>
+        </section>
+
+        <section class="mision-vision">
+            <div class="container">
+                <div class="mv-grid">
+                    <div class="mv-card fade-in">
+                        <span class="label">Misión</span>
+                        <h2 class="h2">Hacer que el México real ocupe el lugar que le corresponde.</h2>
+                        <p>Existimos para demostrar con cada evento, cada producto y cada pieza de comunicación que la cultura mexicana tiene una profundidad, una sofisticación y un valor económico que Europa todavía no conoce del todo. Somos creadores de experiencias que posicionan México a su altura real.</p>
+                    </div>
+                    <div class="mv-card fade-in">
+                        <span class="label">Visión</span>
+                        <h2 class="h2">Ser el referente de la cultura mexicana de alto valor en España.</h2>
+                        <p>En cinco años, seremos una plataforma cultural y emprendedora reconocida en el circuito de experiencias premium del Levante español. Nuestros eventos serán eventos de lista de espera y nuestra comunidad será un modelo de red de connacionales.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Nuestros Valores</span>
+                    <h2 class="h2">Criterios de decisión.</h2>
+                </div>
+                <div class="valores-grid">
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">01</div>
+                        <h3>Autenticidad verificable</h3>
+                        <p>Nuestra selección de productos garantiza la máxima calidad y tradición. Cada pieza cuenta con un sello verificable y está respaldada por la experticia de un Sommelier mexicano, asegurando que lo que llega a tu mesa es genuino, trazable y excepcional.</p>
+                    </div>
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">02</div>
+                        <h3>Orgullo de origen</h3>
+                        <p>Ser mexicano en España no es una condición que gestionar, es el activo más poderoso que tenemos. La cultura que llevamos en la piel tiene valor económico, cultural y social real en Europa.</p>
+                    </div>
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">03</div>
+                        <h3>Excelencia sin ostentación</h3>
+                        <p>El verdadero prestigio no necesita alardes. Nos guiamos por la misión de elevar la percepción de nuestra cultura mediante la excelencia intrínseca de cada detalle, priorizando la profundidad y el respeto por nuestras raíces sobre cualquier apariencia superficial.</p>
+                    </div>
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">04</div>
+                        <h3>Comunidad como estructura</h3>
+                        <p>El colectivo no es solo un proyecto de negocio, es una red. Crecer significa crear oportunidades reales y fortalecer los lazos entre quienes compartimos esta identidad lejos de casa.</p>
+                    </div>
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">05</div>
+                        <h3>Rigor cultural</h3>
+                        <p>México no se simplifica. Toda representación debe ser informada, respetuosa con su origen y resistente a la simplificación folclórica. No mezclamos estados ni inventamos tradiciones.</p>
+                    </div>
+                    <div class="valor-card fade-in">
+                        <div class="valor-numero">06</div>
+                        <h3>Experiencia sobre producto</h3>
+                        <p>No vendemos cosas, creamos momentos que se cuentan. El producto es el vehículo, la experiencia es el destino. Cada decisión se evalúa desde la pregunta: ¿esto crea un momento memorable?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="publicos">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">A quién nos dirigimos</span>
+                    <h2 class="h2">Amantes de la cultura y la gastronomía.</h2>
+                </div>
+                <div class="publicos-grid">
+                    <div class="publico-card fade-in">
+                        <span class="label">Público Español y Europeo</span>
+                        <h3>Curiosos culturales y gastrónomos</h3>
+                        <p>Personas residentes en Murcia y visitantes europeos que aprecian la gastronomía de autor, la artesanía certificada y las experiencias culturales con narrativa. Buscan algo auténtico que el mercado convencional no ofrece, valorando la historia detrás de cada producto y la coherencia en cada detalle.</p>
+                    </div>
+                    <div class="publico-card fade-in">
+                        <span class="label">Comunidad Mexicana y Latina</span>
+                        <h3>Orgullo de origen y sentido de pertenencia</h3>
+                        <p>Mexicanos y latinoamericanos residentes en la región que buscan reconectar con sus raíces a través de sabores, aromas y tradiciones verificables. Para este público, el colectivo es una extensión de casa y un espacio donde la identidad cultural se celebra con rigor y cariño.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="contextual-grid">
+                    <div class="contextual-text fade-in">
+                        <span class="label">Contexto</span>
+                        <h2 class="h2">México y España: un vínculo en crecimiento.</h2>
+                        <p class="body-text">Las relaciones comerciales y culturales entre México y España han experimentado un crecimiento sostenido. España es el tercer inversionista extranjero en México, con más de 6,000 empresas españolas operando en el país.</p>
+                        <p class="body-text">México recibió más de 3.2 millones de visitantes españoles en 2024, consolidando a España como el tercer mercado emisor europeo. La Región de Murcia recibió más de 1.8 millones de turistas internacionales con un crecimiento del 12% en turismo cultural y gastronómico.</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number">€12B+</div>
+                                <div class="stat-label">Intercambio comercial 2024</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">3.2M</div>
+                                <div class="stat-label">Turistas españoles en México</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">6,000+</div>
+                                <div class="stat-label">Empresas españolas en México</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">15°</div>
+                                <div class="stat-label">Ranking gastronómico mundial</div>
+                            </div>
+                        </div>
+
+                        <p class="data-source">Fuentes: Secretaría de Economía de México, Cámara de Comercio de México en España, Instituto de Turismo de la Región de Murcia, World Food Travel Association. Datos correspondientes al cierre de 2024 y proyecciones 2025-2026.</p>
+                    </div>
+                    <div class="contextual-img fade-in"></div>
+                </div>
+            </div>
+        </section>
+
+        <section style="background: var(--blanco-hueso);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">El Equipo</span>
+                    <h2 class="h2">Quiénes somos.</h2>
+                </div>
+                <div class="equipo-grid">
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Iñaki Arroyo</h3>
+                        <span class="rol">Dirección Digital / KOLs</span>
+                        <span class="estado">Puebla</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Miriam</h3>
+                        <span class="rol">Cultura / Café / Arte</span>
+                        <span class="estado">Veracruz</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Silvia</h3>
+                        <span class="rol">Bebidas / Artesanías</span>
+                        <span class="estado">Guanajuato</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Andrea</h3>
+                        <span class="rol">Chocolatería / Admin / RRHH</span>
+                        <span class="estado">San Luis Potosí</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Fernanda Zamorano</h3>
+                        <span class="rol">Relaciones Públicas</span>
+                        <span class="estado">Puebla</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>José Luis</h3>
+                        <span class="rol">Fotografía y Filmmaking</span>
+                        <span class="estado">Veracruz</span>
+                    </div>
+                    <div class="equipo-card fade-in">
+                        <div class="equipo-img"><span class="img-placeholder">?</span></div>
+                        <h3>Catalina</h3>
+                        <span class="rol">Copywriting</span>
+                        <span class="estado">Guanajuato</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PÁGINA 3: EVENTOS
+         ========================================= -->
+    <div class="page" id="page-eventos">
+        
+        <section class="hero-page hero-page--eventos">
+            <div class="container fade-in">
+                <span class="label">Eventos</span>
+                <h1 class="h1">La cata. El evento</h1>
+                <p class="body-text">Cada evento es irrepetible. Plazas limitadas. Sin segunda oportunidad. No es una cena mexicana, es México sentado a tu mesa.</p>
+            </div>
+        </section>
+
+        <section class="evento-destacado">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Próximo Evento</span>
+                    <h2 class="h2">Cata Mexicana Premium</h2>
+                </div>
+                <div class="evento-detail-grid">
+                    <div class="evento-detail-img fade-in"></div>
+                    <div class="evento-detail-text fade-in">
+                        <span class="label">Murcia · Julio / Agosto 2026</span>
+                        <h2 class="h2">Una experiencia sensorial completa.</h2>
+                        <p class="body-text">Talavera Poblana traída directamente de Puebla. Yolixpa de Cuetzalan. Mezcal de autor de Oaxaca y Guerrero. Chocolates artesanales de San Luis Potosí. Café veracruzano de altura. Plazas limitadas para una noche irrepetible.</p>
+                        
+                        <div class="evento-detalles">
+                            <div class="detalle-item">
+                                <div class="detalle-label">Fecha</div>
+                                <div class="detalle-valor">Julio / Agosto 2026</div>
+                            </div>
+                            <div class="detalle-item">
+                                <div class="detalle-label">Ubicación</div>
+                                <div class="detalle-valor">Murcia, España</div>
+                            </div>
+                            <div class="detalle-item">
+                                <div class="detalle-label">Aforo</div>
+                                <div class="detalle-valor">Plazas limitadas</div>
+                            </div>
+                            <div class="detalle-item">
+                                <div class="detalle-label">Duración</div>
+                                <div class="detalle-valor">3 horas</div>
+                            </div>
+                        </div>
+
+                        <a href="#" class="btn-primary" data-page="contacto">Reservar mi lugar →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section style="background: var(--blanco-hueso);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Todos los Eventos</span>
+                    <h2 class="h2">Experiencias que se cuentan.</h2>
+                </div>
+                <div class="eventos-lista-grid">
+                    <a href="#" class="evento-card fade-in" data-page="contacto">
+                        <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=1000" alt="Cata Premium">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Cata Mexicana Premium</h3>
+                                <p>Murcia · Julio / Agosto 2026</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>Talavera Poblana. Yolixpa. Mezcal de autor. Una experiencia de alta cultura mexicana.</p>
+                                <span class="btn-outline">Reservar →</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="evento-card fade-in" data-page="contacto">
+                        <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?q=80&w=1000" alt="Próximamente">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Próximamente</h3>
+                                <p>Murcia · Otoño 2026</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>El segundo evento está en preparación. Regístrate para acceso anticipado.</p>
+                                <span class="btn-outline">Lista de espera →</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="evento-card fade-in" data-page="contacto">
+                        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1000" alt="Catas Privadas">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Catas Privadas</h3>
+                                <p>Bajo demanda</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>Eventos exclusivos para coleccionistas, empresarios y turismo cultural.</p>
+                                <span class="btn-outline">Solicitar info →</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="evento-card fade-in" data-page="contacto">
+                        <img src="https://images.unsplash.com/photo-1722631864812-36f55a8dfcf2?q=80&w=1000" alt="Taller">
+                        <div class="evento-overlay">
+                            <div class="evento-info-default">
+                                <h3 class="h3">Taller de Mezcal</h3>
+                                <p>Próximamente</p>
+                            </div>
+                            <div class="evento-info-hover">
+                                <p>Aprende sobre los diferentes tipos de agave, procesos de destilación y maridaje.</p>
+                                <span class="btn-outline">Más info →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="experiencia">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">La Experiencia</span>
+                    <h2 class="h2">Qué vas a vivir.</h2>
+                </div>
+                <div class="experiencia-grid">
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">01</div>
+                        <h3>Apertura musical</h3>
+                        <p>La noche comienza con música mexicana de concierto, elegante sin ser fría, festiva sin ser ruidosa. El tono perfecto para lo que viene.</p>
+                    </div>
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">02</div>
+                        <h3>Cata guiada especializada</h3>
+                        <p>Yolixpa de apertura. Tequilas de pequeño productor con maridaje de tlacoyos y moles regionales. Mezcales de autor con chocolates artesanales.</p>
+                    </div>
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">03</div>
+                        <h3>Artesanías de estándar global</h3>
+                        <p>Cada pieza presente en la mesa responde a un criterio de excelencia artesanal. Cerámica con denominación de origen, textiles y objetos traídos directamente desde sus comunidades. No son decoración: son evidencia de un México que trabaja con rigor y maestría.</p>
+                    </div>
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">04</div>
+                        <h3>Intervención cultural</h3>
+                        <p>10 minutos de música en vivo o pieza audiovisual de arte mexicano. Una experiencia cultural completa.</p>
+                    </div>
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">05</div>
+                        <h3>Mesa de productos</h3>
+                        <p>Al cierre, mesa con productos disponibles para compra: chocolates, artesanías, mezcal. Llévate a casa un fragmento de la experiencia.</p>
+                    </div>
+                    <div class="experiencia-item fade-in">
+                        <div class="experiencia-numero">06</div>
+                        <h3>Comunidad</h3>
+                        <p>Un punto de encuentro para quienes buscan experiencias con substancia. Profesionales, empresarios y amantes de la cultura mexicana.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-final">
+            <div class="container fade-in">
+                <h2 class="h2">Descubre el México verdadero.</h2>
+                <p class="body-text">Plazas limitadas. Sin segunda oportunidad. Regístrate ahora.</p>
+                <a href="#" class="btn-primary" data-page="contacto">Reservar mi lugar →</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PÁGINA 4: CONTACTO
+         ========================================= -->
+    <div class="page" id="page-contacto">
+        
+        <section class="hero-page hero-page--contacto">
+            <div class="container fade-in">
+                <span class="label">Contacto</span>
+                <h1 class="h1">Descubre el México verdadero</h1>
+                <p class="body-text">Plazas limitadas. Sin segunda oportunidad. Regístrate para reservar tu lugar en la próxima experiencia del Colectivo Mexicano.</p>
+            </div>
+        </section>
+
+        <section class="contacto-form">
+            <div class="container">
+                <div class="form-grid">
+                    <div class="form-info fade-in">
+                        <span class="label">Reserva tu lugar</span>
+                        <h2 class="h2">Completa el formulario.</h2>
+                        <p class="body-text">Cada evento es irrepetible. Las plazas son limitadas. Completa el formulario y te contactaremos para confirmar tu reserva y enviarte todos los detalles del próximo evento.</p>
+                        
+                        <div class="form-detalles">
+                            <div class="form-detalle-item">
+                                <div class="detalle-label">Email</div>
+                                <div class="detalle-valor"><a href="mailto:hola@colectivomexicano.com">hola@colectivomexicano.com</a></div>
+                            </div>
+                            <div class="form-detalle-item">
+                                <div class="detalle-label">Ubicación</div>
+                                <div class="detalle-valor">Murcia, España</div>
+                            </div>
+                            <div class="form-detalle-item">
+                                <div class="detalle-label">Próximo Evento</div>
+                                <div class="detalle-valor">Cata Mexicana Premium · Julio / Agosto 2026</div>
+                            </div>
+                            <div class="form-detalle-item">
+                                <div class="detalle-label">Aforo</div>
+                                <div class="detalle-valor">Plazas limitadas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-container fade-in">
+                        <h3>Formulario de Registro</h3>
+                        <form onsubmit="event.preventDefault(); alert('¡Gracias! Te contactaremos pronto.');">
+                            <div class="form-group">
+                                <label for="nombre">Nombre completo</label>
+                                <input type="text" id="nombre" name="nombre" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="tel" id="telefono" name="telefono">
+                            </div>
+                            <div class="form-group">
+                                <label for="interes">¿Qué te interesa?</label>
+                                <select id="interes" name="interes">
+                                    <option value="cata-premium">Cata Mexicana Premium</option>
+                                    <option value="lista-espera">Lista de espera próximo evento</option>
+                                    <option value="catas-privadas">Catas privadas</option>
+                                    <option value="productos">Productos</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mensaje">Mensaje (opcional)</label>
+                                <textarea id="mensaje" name="mensaje"></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%;">Enviar →</button>
+                            <p class="form-note">Te avisamos primero. Sin spam.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section style="background: var(--blanco-hueso);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Síguenos</span>
+                    <h2 class="h2">Redes sociales.</h2>
+                </div>
+                <div class="redes-grid">
+                    <div class="red-card fade-in">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        <h3>Instagram</h3>
+                        <p>Sigue nuestra vitrina editorial. Contenido de alta calidad sobre cultura, gastronomía y experiencias mexicanas.</p>
+                        <a href="#">@colectivomexicano →</a>
+                    </div>
+                    <div class="red-card fade-in">
+                        <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                        <h3>TikTok</h3>
+                        <p>Contenido más cercano y narrativo. Aprende sobre el Yolixpa, la Talavera, los moles y todo lo que hace único a México.</p>
+                        <a href="#">@colectivomexicano →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ubicacion">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="label">Ubicación</span>
+                    <h2 class="h2">Dónde estamos.</h2>
+                </div>
+                <div class="ubicacion-grid">
+                    <div class="ubicacion-text fade-in">
+                        <p class="body-text">El Colectivo Mexicano opera desde Murcia, España, como base para eventos pop-up nómadas en la región. Cada evento se realiza en ubicaciones seleccionadas cuidadosamente para crear la experiencia perfecta.</p>
+                        
+                        <div class="ubicacion-detalles">
+                            <div class="ubicacion-detalle">
+                                <div class="detalle-label">Ciudad Base</div>
+                                <div class="detalle-valor">Murcia, España</div>
+                            </div>
+                            <div class="ubicacion-detalle">
+                                <div class="detalle-label">Área de Operación</div>
+                                <div class="detalle-valor">Región de Murcia</div>
+                            </div>
+                            <div class="ubicacion-detalle">
+                                <div class="detalle-label">Modelo</div>
+                                <div class="detalle-valor">Pop-up nómada · Sin sede fija</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ubicacion-mapa fade-in"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-final">
+            <div class="container fade-in">
+                <h2 class="h2">México en la piel</h2>
+                <p class="body-text">No es folclore. Es alta cultura mexicana. En Murcia.</p>
+                <a href="#" class="btn-primary" data-page="eventos">Ver eventos →</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">
+                    <!-- Isotipo Estrella con Espiral Footer -->
+                    <svg viewBox="0 0 1387 1134" xmlns="http://www.w3.org/2000/svg" style="width:20px; height:20px; fill: currentColor;">
+                        <path d="M819.22,857.87c-88.58,42.27-190.46,15.19-249.75-61.04-38.62-49.64-49.37-114.59-22.41-172.17,15.34-32.77,39.76-59.85,71.36-77.59,48.25-27.08,115.8-25.84,147.67,21,16.76,24.64,18.36,56.14,2.85,81.52-9.97,16.31-27.14,25.26-46.16,25.29l-14.89.02c-6.78,0-13.09,4.42-16.1,9.12-8.52,13.32-.46,30.52,15.79,37.62,32.86,14.36,72.68-2.2,96.26-29.2,44.14-50.53,37.01-129.14-7.67-176.34-31.06-32.81-76.54-48.42-121.25-43.37-27.03,3.06-50.97,13.7-72.56,29.28-44.16,31.86-93.91,32.4-136.67-2.15-4.5-3.64-11.52-7.13-16.98-4.39-5.28,2.65-6.96,11.34-5.15,16.7l7.52,22.3c21.57,57.97,23.97,126.15,3.77,184.77l-10.74,31.14c-2,5.81-.42,12.52,2.9,17.21,3.1,4.38,8.81,7.15,15.01,7.65,30.82,2.47,54.51,17.97,70.99,43.99l-183.83-.03,43.1-65.57c17.17-26.11,26.51-55.5,31.33-86.3,3.71-24.18,3.68-47.22-.23-71.34-5.03-30.41-13.98-59.97-31.03-85.75l-43.1-65.2,108.91.15c16.62.02,31.65,7.78,44.41,17.67,14,10.85,30.11,14.77,47.44,9.54,9.68-2.93,18.13-8.12,26.65-14.1,28.7-20.17,60.82-33.3,96.23-36.68,54.01-5.16,107.84,12.35,148.35,48.51,36.08,32.21,58.18,77.55,61.72,125.97,3.38,46.25-12.22,92.27-42.01,127.39-36.55,43.1-97.02,63.89-150.21,42.93-27.06-10.66-47.4-34.02-51.96-62.94-5.53-35.13,14.75-71.45,51.04-75.13l20.81-.46c11.74-.26,20.06-9.78,19.08-21.52-.62-7.39-4.55-13.87-10.4-18.49-20.5-16.2-50.52-11.19-73.3.82-50.41,26.59-74.52,85.81-57.64,140.27,17.21,55.52,67.42,94.44,125.39,100.31,46.24,4.69,77.44-8.44,115.4-31.53,34.31-20.87,58.92-25.56,98.44-25.38,8.98.04,15.73-5.56,16.36-14.85.27-4.04-.93-8.94-2.65-13.02-8.64-20.53-16.17-40.7-20.02-62.88-5.78-33.3-5.15-66.71,1.52-99.84,4.14-20.57,10.7-39.46,18.09-58.86,1.52-3.99,2.76-8.29,3.3-12.41,1.42-10.94-5.78-20.07-16.43-22.03-31.96-5.88-52.62-16.72-71.5-43.52h181.6s-46.91,72.73-46.91,72.73c-22.54,39.01-32.31,82.91-31.22,127.67,1.63,17.1,3,32.91,7.76,49.24,5.69,19.53,13.44,38.13,24.67,55.23l44.76,68.11-.35,1.27h-121.9c-20.61,0-39.22,6.02-56.88,16.27l-38.58,22.39Z"/>
+                        <path d="M509.67,926.84c44.82,34.6,100.23,53.1,156.81,57.38h51.89c26.24-1.96,52.12-6.88,76.69-14.55,29.95-9.36,56.85-23.36,81.81-42.9l84.06-9.86,107.68-.11c34.01-.03,62.52-22.08,70.37-55.27,6.2-26.2,2.2-54.25-12.64-77.15l-55.35-85.46c-19.14-29.55-26.89-64.04-15.94-98.29,2.66-8.31,5.21-17.02,10.16-24.56l62.04-94.49c10.99-16.75,15.1-35.21,15.14-54.89.11-46.2-36.73-83.13-83.02-83.19l-157.66-.18c-24.99-.03-47.61-12.99-61.51-33.11l-91.82-132.87c-8.65-12.51-21.44-21.02-36.19-25.11-24.92-6.92-54.97.81-70.28,22.74l-96.92,138.85c-11.43,16.37-30.93,29.13-51.15,29.19l-161.73.52c-25.08.08-48.69,9.02-65.73,27.45-17.47,18.89-24.43,44.61-20.79,70.05,2,13.98,6.29,27.17,14.06,39.11l61.73,94.82c20.52,31.51,20.29,83.62.36,114.36l-59.63,91.94c-10.65,16.42-16.47,35.37-17.4,54.89-2.17,45.77,33.56,80.5,78.77,80.6l101.86.22c28.11,3.28,56.22,6.56,84.32,9.85ZM326.35,866.64c-15.1-.06-26.25-12.64-27.83-26.52-1.24-10.91,1.13-21.21,7.1-30.52l53.31-83.31c16.38-25.59,26.7-53.31,28.28-83.83,1.67-32.29-4.89-62.55-20.24-91.09l-60.23-93.37c-8.15-12.63-11.91-27.43-7.07-41.93,4.09-12.26,15.23-21.07,28.61-21.09l174.56-.16c29.58-.03,56.46-12.66,73.29-37.16l103.92-151.24c3.18-4.63,9.68-6.57,14.21-6.51,4.65.06,10.98,2.66,14.27,7.45l89.27,130.21c22.93,33.45,59.48,56.82,100.93,56.98l162.41.62c12.01.05,22.61,8.55,26.38,19.06,5.93,16.51,1.4,32.55-7.68,46.69l-55.46,86.28c-9.94,15.47-16.32,32.27-20.95,50.08-10.76,41.43-3.72,84.91,19.53,120.73l59.32,91.36c7.12,10.96,9.25,23.98,5.76,36.7-3.17,11.57-13.91,20.72-26.67,20.73l-157.64.21c-22.85,2.01-44.07,9-61.07,24.18-10.98,9.8-21.96,18.11-35.32,24.71-57.82,28.56-129.74,32.1-191.54,14.31-29.96-8.63-56.09-23.16-80.13-42.76-15.01-12.23-32.99-20.11-52.82-20.19l-156.49-.63Z"/>
+                    </svg>
+                    Colectivo Mexicano
+                </div>
+                <p class="footer-tagline">México en la piel.</p>
+                <p class="footer-location">Murcia, España</p>
+            </div>
+            <div class="footer-links">
+                <a href="#" data-page="home">Inicio</a>
+                <a href="#" data-page="nosotros">Nosotros</a>
+                <a href="#" data-page="eventos">Eventos</a>
+                <a href="#" data-page="contacto">Contacto</a>
+            </div>
+            <div class="footer-contact">
+                <a href="mailto:hola@colectivomexicano.com" class="footer-email">hola@colectivomexicano.com</a>
+                <div class="footer-socials">
+                    <a href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Colectivo Mexicano en Murcia. México en la piel.</span>
+            <span>Hecho con ❤️ desde Murcia.</span>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================
+        // SISTEMA DE NAVEGACIÓN SPA
+        // =========================================
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active-link');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active-link');
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            updateNavbarState(pageId);
+            
+            setTimeout(() => {
+                initFadeIn();
+            }, 100);
+        }
+
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-page]');
+            if (target) {
+                e.preventDefault();
+                const pageId = target.dataset.page;
+                navigateTo(pageId);
+                closeMobileMenu();
+            }
+        });
+
+        // =========================================
+        // MENÚ MÓVIL (HAMBURGUESA)
+        // =========================================
+        const navHam = document.getElementById('navHam');
+        const navMobileMenu = document.getElementById('navMobileMenu');
+
+        function closeMobileMenu() {
+            navHam.classList.remove('open');
+            navMobileMenu.classList.remove('open');
+            navHam.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        navHam.addEventListener('click', () => {
+            const isOpen = navMobileMenu.classList.toggle('open');
+            navHam.classList.toggle('open', isOpen);
+            navHam.setAttribute('aria-expanded', String(isOpen));
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) closeMobileMenu();
+        });
+
+        // =========================================
+        // NAVBAR STATE MANAGEMENT
+        // =========================================
+        function updateNavbarState(pageId) {
+            const navbar = document.getElementById('navbar');
+            
+            navbar.classList.remove('nav-light', 'nav-dark', 'internal-page');
+            
+            if (pageId === 'home') {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('nav-dark');
+                } else {
+                    navbar.classList.add('nav-light');
+                }
+            } else {
+                navbar.classList.add('internal-page');
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const activePage = document.querySelector('.page.active');
+            if (activePage && activePage.id === 'page-home') {
+                updateNavbarState('home');
+            }
+        });
+
+        // =========================================
+        // FADE IN ON SCROLL
+        // =========================================
+        let observer;
+        
+        function initFadeIn() {
+            const activePage = document.querySelector('.page.active');
+            if (activePage) {
+                const faders = activePage.querySelectorAll('.fade-in');
+                faders.forEach(fader => fader.classList.remove('visible'));
+                
+                if (observer) observer.disconnect();
+                
+                const appearOptions = {
+                    threshold: 0.15,
+                    rootMargin: "0px 0px -50px 0px"
+                };
+
+                observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    });
+                }, appearOptions);
+
+                faders.forEach(fader => observer.observe(fader));
+            }
+        }
+
+        initFadeIn();
+
+        // =========================================
+        // CUSTOM CURSOR
+        // =========================================
+        const cursor = document.querySelector('.custom-cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        function setupCursorHovers() {
+            const hoverables = document.querySelectorAll('a, button, .evento-card, .estado-card, .equipo-card, .valor-card, .publico-card, .experiencia-item, .red-card');
+            hoverables.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+        }
+
+        setupCursorHovers();
+        
+        const originalNavigateTo = navigateTo;
+        navigateTo = function(pageId) {
+            originalNavigateTo(pageId);
+            setTimeout(setupCursorHovers, 200);
+        };
+    </script>
+</body>
+</html>
